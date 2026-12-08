@@ -133,6 +133,24 @@ export const featsSpells = pgTable("feats_spells", {
 		}).onDelete("restrict"),
 ]);
 
+export const characterCharacteristics = pgTable("character_characteristics", {
+	id: integer().primaryKey().generatedAlwaysAsIdentity({ name: "character_characteristics_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
+	characterId: integer("character_id").notNull(),
+	characteristicId: integer("characteristic_id").notNull(),
+	value: integer().notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.characterId],
+			foreignColumns: [characters.id],
+			name: "character_characteristics_character_id_fkey"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.characteristicId],
+			foreignColumns: [characteristics.id],
+			name: "character_characteristics_characteristic_id_fkey"
+		}).onDelete("restrict"),
+]);
+
 export const species = pgTable("species", {
 	id: integer().primaryKey().generatedAlwaysAsIdentity({ name: "species_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
 	name: text().notNull(),

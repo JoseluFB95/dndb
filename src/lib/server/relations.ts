@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm/relations";
-import { magicSchools, spells, characteristics, skills, characters, characterCompetence, characterSpecies, species, dice, classes, feats, featsSpells, charactersClasses, characterFeats, characterFeatSpells, featSpellSlots, background } from "./schema";
+import { magicSchools, spells, characteristics, skills, characters, characterCompetence, characterSpecies, species, dice, classes, feats, featsSpells, characterCharacteristics, charactersClasses, characterFeats, characterFeatSpells, featSpellSlots, background } from "./schema";
 
 export const spellsRelations = relations(spells, ({one, many}) => ({
 	magicSchool: one(magicSchools, {
@@ -24,6 +24,7 @@ export const skillsRelations = relations(skills, ({one, many}) => ({
 
 export const characteristicsRelations = relations(characteristics, ({many}) => ({
 	skills: many(skills),
+	characterCharacteristics: many(characterCharacteristics),
 	characterFeats: many(characterFeats),
 }));
 
@@ -41,6 +42,7 @@ export const characterCompetenceRelations = relations(characterCompetence, ({one
 export const charactersRelations = relations(characters, ({one, many}) => ({
 	characterCompetences: many(characterCompetence),
 	characterSpecies: many(characterSpecies),
+	characterCharacteristics: many(characterCharacteristics),
 	charactersClasses: many(charactersClasses),
 	characterFeats: many(characterFeats),
 	background: one(background, {
@@ -104,6 +106,17 @@ export const featsRelations = relations(feats, ({one, many}) => ({
 	}),
 	characterFeats: many(characterFeats),
 	featSpellSlots: many(featSpellSlots),
+}));
+
+export const characterCharacteristicsRelations = relations(characterCharacteristics, ({one}) => ({
+	character: one(characters, {
+		fields: [characterCharacteristics.characterId],
+		references: [characters.id]
+	}),
+	characteristic: one(characteristics, {
+		fields: [characterCharacteristics.characteristicId],
+		references: [characteristics.id]
+	}),
 }));
 
 export const charactersClassesRelations = relations(charactersClasses, ({one}) => ({

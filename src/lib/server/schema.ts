@@ -251,6 +251,20 @@ export const featSpellSlots = pgTable("feat_spell_slots", {
 	check("class_spell_slots_spell_level_check", sql`(spell_level >= 0) AND (spell_level <= 9)`),
 ]);
 
+export const featureOptions = pgTable("feature_options", {
+	id: integer().primaryKey().generatedAlwaysAsIdentity({ name: "feature_options_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
+	featureId: integer("feature_id").notNull(),
+	classLevelReq: integer("class_level_req"),
+	description: text().notNull(),
+	name: text().notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.featureId],
+			foreignColumns: [feats.id],
+			name: "feature_options_feature_id_fkey"
+		}).onDelete("restrict"),
+]);
+
 export const characters = pgTable("characters", {
 	id: integer().primaryKey().generatedAlwaysAsIdentity({ name: "characters_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
 	name: text().notNull(),
@@ -271,5 +285,22 @@ export const characters = pgTable("characters", {
 			columns: [table.backgroundId],
 			foreignColumns: [background.id],
 			name: "characters_background_id_fkey"
+		}),
+]);
+
+export const characterFeatsOptions = pgTable("character_feats_options", {
+	id: integer().primaryKey().generatedAlwaysAsIdentity({ name: "character_feats_options_id_seq", startWith: 1, increment: 1, minValue: 1, maxValue: 2147483647, cache: 1 }),
+	characterFeatId: integer("character_feat_id").notNull(),
+	featureOptionId: integer("feature_option_id").notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.characterFeatId],
+			foreignColumns: [characterFeats.id],
+			name: "character_feats_options_character_feat_id_fkey"
+		}),
+	foreignKey({
+			columns: [table.featureOptionId],
+			foreignColumns: [featureOptions.id],
+			name: "character_feats_options_feature_option_id_fkey"
 		}),
 ]);

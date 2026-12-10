@@ -11,7 +11,11 @@
 <header>
     <h1>{data.character.name}</h1>
 
-    <h3>Characteristics</h3>
+    <!--
+    TODO: character info (height, classes, level, maxHP, ...)
+    -->
+
+    <h3>Características</h3>
 
     <div class="characteristics-section">
         {#each data.characteristicSection as ch}
@@ -23,6 +27,25 @@
                 <li class:proficient={sk.competence > 0} class:expertise={sk.competence > 1}>{sk.name}</li>
                 {/each}
             </ul>
+        </section>
+        {/each}
+    </div>
+
+    <h3>Rasgos</h3>
+
+    <div class="features-section">
+        {#each data.featureInformation as fi}
+        <section class="feature">
+            <h4 class="feature-name">{fi.featName}</h4>
+            <p>{fi.featDescription}</p>
+            <!--
+            <p><span class="characteristic-value">{ch.value}</span> <span class="characteristic-modifier">{modStr(abilityModifier(ch.value))}</span></p>
+            <ul class="characteristic-skills">
+                {#each ch.skills as sk}
+                <li class:proficient={sk.competence > 0} class:expertise={sk.competence > 1}>{sk.name}</li>
+                {/each}
+            </ul>
+            -->
         </section>
         {/each}
     </div>

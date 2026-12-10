@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm/relations";
-import { magicSchools, spells, characteristics, skills, characters, characterCompetence, characterSpecies, species, dice, classes, feats, featsSpells, characterCharacteristics, charactersClasses, characterFeats, characterFeatSpells, featSpellSlots, background } from "./schema";
+import { magicSchools, spells, characteristics, skills, characters, characterCompetence, characterSpecies, species, dice, classes, feats, featsSpells, characterCharacteristics, charactersClasses, characterFeats, characterFeatSpells, featSpellSlots, featureOptions, background, characterFeatsOptions } from "./schema";
 
 export const spellsRelations = relations(spells, ({one, many}) => ({
 	magicSchool: one(magicSchools, {
@@ -106,6 +106,7 @@ export const featsRelations = relations(feats, ({one, many}) => ({
 	}),
 	characterFeats: many(characterFeats),
 	featSpellSlots: many(featSpellSlots),
+	featureOptions: many(featureOptions),
 }));
 
 export const characterCharacteristicsRelations = relations(characterCharacteristics, ({one}) => ({
@@ -144,6 +145,7 @@ export const characterFeatsRelations = relations(characterFeats, ({one, many}) =
 		references: [characteristics.id]
 	}),
 	characterFeatSpells: many(characterFeatSpells),
+	characterFeatsOptions: many(characterFeatsOptions),
 }));
 
 export const characterFeatSpellsRelations = relations(characterFeatSpells, ({one}) => ({
@@ -164,6 +166,25 @@ export const featSpellSlotsRelations = relations(featSpellSlots, ({one}) => ({
 	}),
 }));
 
+export const featureOptionsRelations = relations(featureOptions, ({one, many}) => ({
+	feat: one(feats, {
+		fields: [featureOptions.featureId],
+		references: [feats.id]
+	}),
+	characterFeatsOptions: many(characterFeatsOptions),
+}));
+
 export const backgroundRelations = relations(background, ({many}) => ({
 	characters: many(characters),
+}));
+
+export const characterFeatsOptionsRelations = relations(characterFeatsOptions, ({one}) => ({
+	characterFeat: one(characterFeats, {
+		fields: [characterFeatsOptions.characterFeatId],
+		references: [characterFeats.id]
+	}),
+	featureOption: one(featureOptions, {
+		fields: [characterFeatsOptions.featureOptionId],
+		references: [featureOptions.id]
+	}),
 }));

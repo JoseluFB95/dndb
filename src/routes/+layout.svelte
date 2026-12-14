@@ -9,4 +9,11 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<nav>
+	<a href="/">Home</a>
+	<a href="/characters">Personajes</a>
+	<a href="/features">Rasgos</a>
+	<a href="/spells">Conjuros</a>
+</nav>
+
 {@render children()}

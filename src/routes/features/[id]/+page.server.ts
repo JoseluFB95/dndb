@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { db } from '#lib/server/db';
-import { feats, classes, featureOptions, featsSpells, spells } from '#lib/server/schema';
+import { db } from '#lib/server/db.ts';
+import { feats, classes, featureOptions, featsSpells, spells } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
 interface FeatCore {

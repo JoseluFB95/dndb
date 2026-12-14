@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { db } from '#lib/server/db';
-import { characters, characterClasses, spellClasses, spells, classSpellSlots, characterCharacteristics, characterCompetence, skills, characteristics, feats, characterFeats, characterFeatSpells, featSpellSlots, featureOptions, characterFeatsOptions, classes } from '#lib/server/schema';
+import { db } from '#lib/server/db.ts';
+import { characters, charactersClasses, spells, characterCharacteristics, characterCompetence, skills, characteristics, feats, characterFeats, characterFeatSpells, featSpellSlots, featureOptions, characterFeatsOptions, classes } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
 import { abilityModifier, modStr } from '#lib/dnd/mechanics.ts';

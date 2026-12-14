@@ -4,32 +4,7 @@ import { characters, charactersClasses, spells, characterCharacteristics, charac
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
 import { abilityModifier, modStr } from '#lib/dnd/mechanics.ts';
-
-
-// Type declarations --> I see potential to move this to global functions.
-
-interface RawSkill {
-    skillId: number;
-    skillName: string;
-    characteristicId: number;
-    characteristicName: string;
-    charValue: number;
-    competence: number | null;
-}
-
-interface CleanSkill {
-    id: number;
-    name: string;
-    competence: number | null;
-}
-
-interface Characteristic {
-    id: number;
-    name: string;
-    value: number;
-    skills: CleanSkill[];
-}
-
+import { type RawSkill, type CleanSkill, type FullCharacteristic } from '#lib/model/interfaces.ts'
 
 
 export const load = async ({ params }) => {
@@ -61,8 +36,8 @@ export const load = async ({ params }) => {
         ))
         .where(eq(characterCharacteristics.characterId, id));
 
-    const characteristicSection = rawSkills.reduce<Characteristic[]>((acc:Characteristic[], item:RawSkill) => {
-        let characteristic = acc.find((entry:Characteristic) => entry.id === item.characteristicId);
+    const characteristicSection = rawSkills.reduce<FullCharacteristic[]>((acc:FullCharacteristic[], item:RawSkill) => {
+        let characteristic = acc.find((entry:FullCharacteristic) => entry.id === item.characteristicId);
 
         if (!characteristic) {
             characteristic = {

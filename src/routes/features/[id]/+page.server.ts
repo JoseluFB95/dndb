@@ -3,39 +3,7 @@ import { db } from '#lib/server/db.ts';
 import { feats, classes, featureOptions, featsSpells, spells } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
-interface FeatCore {
-  featId: number;
-  featName: string;
-  classId: number | null;
-  className: number | null;
-  level: number | null;
-  description: string;
-  phbPage: number;
-}
-
-interface FeatureOption {
-  id: number;
-  name: string;
-  description: string;
-  classLvlReq: number | null;
-  featureId: number;
-}
-
-interface FeatureSpell {
-  id: number;
-  name: string;
-  level: number;
-  school: string | null;
-  casting: string;
-  ritual: number;
-  range: string;
-  castingComponents: string;
-  concentration: number;
-  duration: string;
-  effect: string;
-  upcast: string;
-  phbPage: number | null;
-}
+import { type FeatCore, type FeatureOption, type Spell} from '#lib/model/interfaces.ts';
 
 export const load = async ({ params }) => {
 

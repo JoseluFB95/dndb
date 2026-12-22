@@ -1,9 +1,10 @@
 import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.ts';
-import { feats, classes, featureOptions, featsSpells, spells } from '#lib/server/schema.ts';
+import { feats, classes, featureOptions, featsSpells, spells, featSpellSlots, magicSchools } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
-import { type FeatCore, type FeatureOption, type Spell} from '#lib/model/interfaces.ts';
+import { type FeatCore, type FeatureOption, type Spell, type RawSpellSlot, type SpellSlot, type FeatSpellSlot} from '#lib/model/interfaces.ts';
+import { featureSpells } from '#lib/model/spells.ts';
 
 export const load = async ({ params }) => {
 
@@ -43,5 +44,49 @@ export const load = async ({ params }) => {
 
   if(featureOptionSection.length == 0) featureOptionSection = null;
 
-  return { feat, featInfo, featureOptionSection};
+  const rawSpellSlots:RawSpellSlot[] = await db
+  .select({
+    id: featSpellSlots.id,
+    featId: featSpellSlots.featId,
+    classLevel: featSpellSlots.classLevel,
+    spellLevel: featSpellSlots.spellLevel,
+    slots: featSpellSlots.slots
+  })
+  .from(featSpellSlots)
+  .innerJoin(feats, eq(feats.id, featSpellSlots.featId))
+  .where(eq(feats.id, id))
+  .orderBy(featSpellSlots.classLevel, featSpellSlots.spellLevel);
+
+  let featureSpellSlots:FeatSpellSlot[] | null;
+
+  if (rawSpellSlots.length == 0){
+    featureSpellSlots = null;
+  }
+  else{
+    featureSpellSlots = rawSpellSlots.reduce<FeatSpellSlot[]>((acc:FeatSpellSlot[], item:RawSpellSlot) => {
+    let classLevel = acc.find((entry:FeatSpellSlot) => entry.classLevel === item.classLevel);
+
+    if (!classLevel) {
+        classLevel = {
+            classLevel: item.classLevel,
+            spellSlots: [],
+        };
+        acc.push(classLevel);
+    }
+
+    classLevel.spellSlots.push({
+        spellLevel: item.spellLevel,
+        slots: item.slots
+    });
+
+    return acc;
+  }, []);
+  }
+
+  let fSpells:Spell[] | null= await featureSpells(id);
+  if (fSpells.length == 0) fSpells = null;
+  
+  console.log(fSpells);
+
+  return { feat, featInfo, featureOptionSection, featureSpellSlots, fSpells};
 };

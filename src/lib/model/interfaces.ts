@@ -24,32 +24,52 @@ export interface Spell {
   casting: string;
   ritual: number;
   range: string;
-  castingComponents: string;
+  verbal: number;
+  somatic: number;
+  material: string | null;
   concentration: number;
-  duration: string;
+  duration: number;
   effect: string;
-  upcast: string;
+  upcast: string | null;
   phbPage: number | null;
 }
 
 export interface RawSkill {
-    skillId: number;
-    skillName: string;
-    characteristicId: number;
-    characteristicName: string;
-    charValue: number;
-    competence: number | null;
+  skillId: number;
+  skillName: string;
+  characteristicId: number;
+  characteristicName: string;
+  charValue: number;
+  competence: number | null;
 }
 
 export interface CleanSkill {
-    id: number;
-    name: string;
-    competence: number | null;
+  id: number;
+  name: string;
+  competence: number | null;
 }
 
 export interface FullCharacteristic {
-    id: number;
-    name: string;
-    value: number;
-    skills: CleanSkill[];
+  id: number;
+  name: string;
+  value: number;
+  skills: CleanSkill[];
+}
+
+export interface RawSpellSlot {
+  id: number;
+  featId: number;
+  classLevel: number;
+  spellLevel: number;
+  slots: number;
+}
+
+export interface SpellSlot {
+  spellLevel: number;
+  slots: number;
+}
+
+export interface FeatSpellSlot {
+  classLevel: number;
+  spellSlots: SpellSlot[];
 }

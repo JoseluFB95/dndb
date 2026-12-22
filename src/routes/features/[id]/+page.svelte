@@ -29,6 +29,49 @@ FEAT FEATURING
     {/each}
   </div>
   {/if}
+    {#if data.featureSpellSlots}
+  <div class="feature-spell-slots">
+    <h3>Spell slots</h3>
+    <table>
+      <thead>
+        <tr>
+          <td>Feat level</td>
+          <td>Cantrips</td>
+          <td>Lvl 1 slots</td>
+          <td>Lvl 2 slots</td>
+          <td>Lvl 3 slots</td>
+          <td>Lvl 4 slots</td>
+          <td>Lvl 5 slots</td>
+          <td>Lvl 6 slots</td>
+          <td>Lvl 7 slots</td>
+          <td>Lvl 8 slots</td>
+          <td>Lvl 9 slots</td>
+        </tr>        
+      </thead>
+      <tbody>
+        {#each data.featureSpellSlots as fSS}
+          <tr>
+            <td>{fSS.classLevel}</td>
+            {#each fSS.spellSlots as sS}
+            <td>{sS.slots}</td>
+            {/each}
+          </tr>
+        {/each}        
+      </tbody>
+    </table>
+  </div>
+  {/if}
+  {#if data.fSpells}
+  <div class="feature-spells">
+    <h3>Feature spells</h3>
+    {#each data.fSpells as fS}
+      <p class="feature-spell">
+        <b>{fS.name}: </b>
+        {fS.effect}
+      </p>
+    {/each}
+  </div>
+  {/if}
 </div>
 
 <!--

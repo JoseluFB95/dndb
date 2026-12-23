@@ -29,7 +29,7 @@ FEAT FEATURING
     {/each}
   </div>
   {/if}
-    {#if data.featureSpellSlots}
+  {#if data.featureSpellSlots}
   <div class="feature-spell-slots">
     <h3>Spell slots</h3>
     <table>
@@ -61,14 +61,76 @@ FEAT FEATURING
     </table>
   </div>
   {/if}
-  {#if data.fSpells}
+  {#if data.featureSpells}
   <div class="feature-spells">
     <h3>Feature spells</h3>
-    {#each data.fSpells as fS}
-      <p class="feature-spell">
-        <b>{fS.name}: </b>
-        {fS.effect}
-      </p>
+    {#each data.featureSpells as fS}
+      <div class="spell-level-header">
+        {#if fS.spellLevel == 0}
+          Trucos (conjuros de nivel 0)
+        {:else}
+          Conjuros de nivel {fS.spellLevel}
+        {/if}
+      </div>
+      {#each fS.spells as s}<div class="spell-info">
+        <div class="spell-header">
+          <div class="spell-title">{s.name}</div>
+          {#if s.phbPage}<div class="spell-reference">
+            PHB Page: {s.phbPage}
+          </div>{/if}
+        </div>
+        <div class="spell-details">
+          <div class="spell-feature">
+            <div class="spell-feature-title">
+              School:
+            </div>
+            <div class="spell-feature-value">
+              {s.school}
+            </div>
+          </div>
+          <div class="spell-feature">
+            <div class="spell-feature-title">
+              Casting:
+            </div>
+            <div class="spell-feature-value">
+              {s.casting}
+            </div>
+          </div>
+          <div class="spell-feature">
+            <div class="spell-feature-title">
+              Range:
+            </div>
+            <div class="spell-feature-value">
+              {s.range}
+            </div>
+          </div>
+          <div class="spell-feature">
+            <div class="spell-feature-title">
+              Duration:
+            </div>
+            <div class="spell-feature-value">
+              {s.duration}
+            </div>
+          </div>
+          <div class="spell-feature">
+            <div class="spell-feature-title">
+              Concentration:
+            </div>
+            <div class="spell-feature-value">
+              {s.concentration}
+            </div>
+          </div>
+        </div>
+        <div class="spell-body">
+          {s.effect}
+          {#if s.upcast}<div class="spell-upcast">
+            {#if s.level == 0}Evolución de truco: 
+            {:else}Con espacio de conjuro de mayor nivel:
+            {/if}
+            {s.upcast}
+          </div>{/if}
+        </div>
+      </div>{/each}
     {/each}
   </div>
   {/if}

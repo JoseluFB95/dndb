@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.ts';
-import { feats, classes, featureOptions, featsSpells, spells, featSpellSlots, magicSchools, characterFeatSpells, characterFeats } from '#lib/server/schema.ts';
+import { feats, featsSpells, spells, magicSchools, characterFeatSpells, characterFeats } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
-import { type FeatCore, type FeatureOption, type Spell, type SpellSlot} from '#lib/model/interfaces.ts';
+import { type Spell, type SpellLevel} from '#lib/model/interfaces.ts';
 
 export function getSpells(){
   return db
@@ -29,7 +29,7 @@ export function getSpells(){
   .orderBy(spells.lvl, spells.phbPage);
 };
 
-export async function featureSpells(featureId:number):Promise<Spell[]> {
+export async function getFeatureSpells(featureId:number):Promise<Spell[]> {
     const fS = await getSpells()
     .innerJoin(featsSpells, eq(featsSpells.spellId, spells.id))
     .innerJoin(feats, eq(feats.id, featsSpells.featId))
@@ -45,4 +45,26 @@ export async function characterFeatureSpells(characterFeatId:number):Promise<Spe
     .where(eq(characterFeatSpells.characterFeatId, characterFeatId));
 
     return cFS;
+}
+
+export function groupSpellsByLevel(spells:Spell[]):SpellLevel[] | null {
+  if (spells.length == 0) return null;
+  else {
+    const spellsByLevel = spells.reduce<SpellLevel[]>((acc:SpellLevel[], item:Spell) => {
+      let spellLevel = acc.find((entry:SpellLevel) => entry.spellLevel === item.level);
+  
+      if (!spellLevel) {
+          spellLevel = {
+              spellLevel: item.level,
+              spells: [],
+          };
+          acc.push(spellLevel);
+      }
+  
+      spellLevel.spells.push(item);
+  
+      return acc;
+    }, []);
+    return spellsByLevel;
+  }
 }

@@ -16,6 +16,11 @@ export interface FeatureOption {
   featureId: number;
 }
 
+export interface SpellLevel{
+  spellLevel: number;
+  spells: Spell[];
+}
+
 export interface Spell {
   id: number;
   name: string;
@@ -69,7 +74,7 @@ export interface SpellSlot {
   slots: number;
 }
 
-export interface FeatSpellSlot {
+export interface LevelSpellSlots {
   classLevel: number;
   spellSlots: SpellSlot[];
 }

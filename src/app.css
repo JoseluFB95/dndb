@@ -1,0 +1,21 @@
+/* design tokens */
+:root {
+    --font-body: 'Segoe UI', system-ui, sans-serif;
+    --bg: #f6f2e9;            /* parchment-ish, your call */
+    --ink: #2b2620;
+    --accent: #8c1d18;        /* D&D red */
+    --border: #c9bfa8;
+}
+
+/* base */
+body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    margin: 0;
+}
+
+/* shared component classes */
+.feature-name { font-variant: small-caps; letter-spacing: 0.05em; }
+.feature-subtitle { color: var(--accent); font-size: 0.85rem; }
+.spell-meta { font-size: 0.8rem; color: #666; }

@@ -2,17 +2,18 @@ export interface FeatCore {
   featId: number;
   featName: string;
   classId: number | null;
-  className: number | null;
-  level: number | null;
+  className: string | null;
+  featLevel: number | null;
   description: string;
-  phbPage: number;
+  featPHBPage: number | null;
+  featureOptions?: FeatureOption[] | null;
 }
 
 export interface FeatureOption {
   id: number;
   name: string;
   description: string;
-  classLvlReq: number | null;
+  classLevelReq: number | null;
   featureId: number;
 }
 
@@ -37,6 +38,7 @@ export interface Spell {
   effect: string;
   upcast: string | null;
   phbPage: number | null;
+  featName: string | null;
 }
 
 export interface RawSkill {

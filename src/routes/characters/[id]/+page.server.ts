@@ -3,8 +3,11 @@ import { db } from '#lib/server/db.ts';
 import { characters, charactersClasses, spells, characterCharacteristics, characterCompetence, skills, characteristics, feats, characterFeats, characterFeatSpells, featSpellSlots, featureOptions, characterFeatsOptions, classes } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
-import { abilityModifier, modStr } from '#lib/dnd/mechanics.ts';
-import { type RawSkill, type CleanSkill, type FullCharacteristic } from '#lib/model/interfaces.ts'
+import type { RawSkill, FullCharacteristic, LevelSpellSlots, SpellLevel } from '#lib/model/interfaces.ts'
+import { getCharacterFeatures } from '#lib/model/features.js';
+import { getRawSkills, processCharacteristics } from '#lib/model/characteristics.js';
+import { getCharacterSpellSlots, groupSpellSlotsByLevel } from '#lib/model/spellslots.ts';
+import { groupSpellsByLevel, getCharacterSpells } from '#lib/model/spells.ts';
 
 
 export const load = async ({ params }) => {
@@ -18,72 +21,12 @@ export const load = async ({ params }) => {
 
     /* Characteristics + skills section --> I see potential to move all this to independent functions. */
 
-    const rawSkills = await db
-        .select({
-            skillId: skills.id,
-            skillName: skills.name,
-            characteristicId: characteristics.id,
-            characteristicName: characteristics.name,
-            charValue: characterCharacteristics.value,
-            competence: characterCompetence.competence
-        })
-        .from(skills)
-        .innerJoin(characteristics, eq(skills.characteristicId, characteristics.id))
-        .innerJoin(characterCharacteristics, eq(characteristics.id, characterCharacteristics.characteristicId))
-        .leftJoin(characterCompetence, and(
-            eq(characterCompetence.skillId, skills.id),
-            eq(characterCompetence.characterId, characterCharacteristics.characterId)
-        ))
-        .where(eq(characterCharacteristics.characterId, id));
+    const characteristicSection:FullCharacteristic[] = processCharacteristics(await getRawSkills(id));
+    const characterFeatures = await getCharacterFeatures(id);
+    const characterSpellSlots:LevelSpellSlots[] | null = groupSpellSlotsByLevel(await getCharacterSpellSlots(id));
+    const characterSpells:SpellLevel[] | null = groupSpellsByLevel(await getCharacterSpells(id));
 
-    const characteristicSection = rawSkills.reduce<FullCharacteristic[]>((acc:FullCharacteristic[], item:RawSkill) => {
-        let characteristic = acc.find((entry:FullCharacteristic) => entry.id === item.characteristicId);
-
-        if (!characteristic) {
-            characteristic = {
-                id: item.characteristicId,
-                name: item.characteristicName,
-                value: item.charValue,
-                skills: [],
-            };
-            acc.push(characteristic);
-        }
-
-        characteristic.skills.push({
-            id: item.skillId,
-            name: item.skillName,
-            competence: item.competence,
-        });
-
-        return acc;
-    }, []);
-
-    const featureInformation = await db
-        .select({
-            featId: feats.id,
-            featExtraInfo: characterFeats.specificInfo,
-            characteristicId: characteristics.id,
-            characteristicName: characteristics.name,
-            featName: feats.featName,
-            featDescription: feats.description,
-            className: classes.name,
-            featPHBPage: feats.phbPage,
-            featureOptionId: featureOptions.id,
-            featureOptionName: featureOptions.name,
-            featureOptionDescription: featureOptions.description
-        })
-        .from(characters)
-        .innerJoin(characterFeats, eq(characters.id, characterFeats.characterId))
-        .innerJoin(feats, eq(feats.id, characterFeats.featId))
-        .leftJoin(classes, eq(classes.id, feats.classId))
-        .leftJoin(characteristics, eq(characteristics.id, characterFeats.characteristicId))
-        .leftJoin(characterFeatsOptions, eq(characterFeatsOptions.characterFeatId, characterFeats.id))
-        .leftJoin(featureOptions, eq(featureOptions.id, characterFeatsOptions.featureOptionId))
-        .where(eq(characters.id, id))
-        .orderBy(characters.id, classes.id, feats.level, feats.phbPage);
-
-    console.log(featureInformation);
-    
+    console.log(characterSpells);
     /*
     const charCharacteristicsSkills = await db.execute(sql`
         SELECT * 
@@ -129,5 +72,5 @@ export const load = async ({ params }) => {
 
     */
 
-    return { character, characteristicSection, featureInformation }; // , charClasses, known, learnable: learnable.rows };
+    return { character, characteristicSection, characterFeatures, characterSpellSlots, characterSpells }; // , charClasses, known, learnable: learnable.rows };
 };

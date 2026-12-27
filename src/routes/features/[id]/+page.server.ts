@@ -4,6 +4,7 @@ import { feats, classes, featureOptions, featsSpells, spells, featSpellSlots } f
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
 import { type FeatCore, type FeatureOption, type SpellLevel, type RawSpellSlot, type LevelSpellSlots} from '#lib/model/interfaces.ts';
+import { getFeatureCore } from '#lib/model/features.js';
 import { getFeatureSpells, groupSpellsByLevel } from '#lib/model/spells.ts';
 import { getFeatureSpellSlots, groupSpellSlotsByLevel } from '#lib/model/spellslots.ts';
 
@@ -11,22 +12,11 @@ export const load = async ({ params }) => {
 
   const id:number = Number(params.id);
 
-  console.log(id);
-
-  const [feat] = await db
-  .select({
-    featId: feats.id,
-    featName: feats.featName,
-    classId: feats.classId,
-    className: classes.name,
-    level: feats.level,
-    description: feats.description,
-    phbPage: feats.phbPage
-  })
-  .from(feats)
-  .leftJoin(classes, eq(feats.classId, classes.id))
-  .where(eq(feats.id, id));
-  if (!feat) error(404, 'Feat not found');
+  let feat:FeatCore | null;
+  const rawFeat:FeatCore[] = await getFeatureCore(id);
+  if (!rawFeat) error (404, 'Rasgo no encontrado');
+  else if (rawFeat.length > 1) error (500, 'Error de datos: varios rasgos encontrados.');
+  else feat = rawFeat[0];
 
   const featInfo = await db
   .select()
@@ -44,6 +34,8 @@ export const load = async ({ params }) => {
   })
 
   if(featureOptionSection.length == 0) featureOptionSection = null;
+
+  feat.featureOptions = featureOptionSection;
 
   const rawSpellSlots:RawSpellSlot[] = await db
   .select({
@@ -66,5 +58,5 @@ export const load = async ({ params }) => {
 
   console.log(featureSpells);
 
-  return { feat, featInfo, featureOptionSection, featureSpellSlots, featureSpells};
+  return { feat, featInfo, featureSpellSlots, featureSpells};
 };

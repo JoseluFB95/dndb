@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.ts';
-import { feats, featSpellSlots } from '#lib/server/schema.ts';
+import { characterFeats, charactersClasses, feats, featSpellSlots } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
 import { type RawSpellSlot, type LevelSpellSlots} from '#lib/model/interfaces.ts';
@@ -49,4 +49,20 @@ export function groupSpellSlotsByLevel(spellSlots:RawSpellSlot[]):LevelSpellSlot
     }, []);
     return spellSlotsByLevel;
   }
+}
+
+
+/* DANGER: This partially assumes only one feat confers
+ spell slots. To be either confirmed or better implemented.*/
+export async function getCharacterSpellSlots(characterId: number):Promise<RawSpellSlot[]> {
+  const cSS = await getSpellSlots()
+  .innerJoin(feats, eq(feats.id, featSpellSlots.featId))
+  .innerJoin(characterFeats, eq(characterFeats.featId, feats.id))
+  .innerJoin(charactersClasses, eq(charactersClasses.characterId, characterFeats.characterId))
+  .where(and(
+    eq(characterFeats.characterId, characterId),
+    eq(featSpellSlots.classLevel, charactersClasses.lvl)
+  ));
+
+  return cSS;
 }

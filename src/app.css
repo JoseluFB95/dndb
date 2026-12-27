@@ -15,7 +15,41 @@ body {
     margin: 0;
 }
 
-/* shared component classes */
-.feature-name { font-variant: small-caps; letter-spacing: 0.05em; }
-.feature-subtitle { color: var(--accent); font-size: 0.85rem; }
-.spell-meta { font-size: 0.8rem; color: #666; }
+/* General layout components */
+.title {
+    font-size: 2em;
+    font-weight: bold;
+    padding-bottom: 5px;
+}
+.subtitle {
+    font-size: 0.75em;
+    color: var(--accent);
+}
+.header {
+    padding: 20px 10px;
+}
+.section-title {
+    font-size: 1.75em;
+    font-weight: bold;
+    padding: 5px 10px;
+    padding-top: 20px;
+}
+.feature-option {
+    padding: 0px 10px;
+}
+
+/* List components */
+.list .header {
+    padding: 10px 10px;
+}
+.list .title {
+    font-size: 1.25em;
+}
+
+.list .section-title {
+    font-size: 1em;
+}
+
+.list .feature-option {
+    font-style: italic;
+}

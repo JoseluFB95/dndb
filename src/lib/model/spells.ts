@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.ts';
-import { feats, featsSpells, spells, magicSchools, characterFeatSpells, characterFeats } from '#lib/server/schema.ts';
+import { feats, featsSpells, spells, magicSchools, characterFeatSpells, characterFeats, characters } from '#lib/server/schema.ts';
 import { and, eq, sql, asc, desc } from 'drizzle-orm';
 
 import { type Spell, type SpellLevel} from '#lib/model/interfaces.ts';
@@ -22,11 +22,12 @@ export function getSpells(){
     duration: spells.duration,
     effect: spells.effect,
     upcast: spells.upcastEffect,
-    phbPage: spells.phbPage
+    phbPage: spells.phbPage,
+    featName: feats.featName
   })
   .from(spells)
   .innerJoin(magicSchools, eq(magicSchools.id, spells.school))
-  .orderBy(spells.lvl, spells.phbPage);
+  .orderBy(spells.lvl, feats.featName, spells.phbPage);
 };
 
 export async function getFeatureSpells(featureId:number):Promise<Spell[]> {
@@ -38,11 +39,13 @@ export async function getFeatureSpells(featureId:number):Promise<Spell[]> {
     return fS;
 }
 
-export async function characterFeatureSpells(characterFeatId:number):Promise<Spell[]> {
+export async function getCharacterSpells(characterId:number):Promise<Spell[]> {
     const cFS = await getSpells()
     .innerJoin(characterFeatSpells, eq(characterFeatSpells.spellId, spells.id))
     .innerJoin(characterFeats, eq(characterFeats.id, characterFeatSpells.characterFeatId))
-    .where(eq(characterFeatSpells.characterFeatId, characterFeatId));
+    .innerJoin(feats, eq(feats.id, characterFeats.featId))
+    .innerJoin(characters, eq(characters.id, characterFeats.characterId))
+    .where(eq(characters.id, characterId));
 
     return cFS;
 }

@@ -1,65 +1,49 @@
 <script lang="ts">
-  import { abilityModifier, modStr } from '#lib/dnd/mechanics.ts';
-    import type { PageProps } from './$types';
-
+    import Feature from '#lib/components/Feature.svelte';
+    import CharacteristicTable from '#lib/components/CharacteristicTable.svelte';
+    import SpellSlotTable from '#lib/components/SpellSlotTable.svelte';
+    import SpellList from '#lib/components/SpellList.svelte';
     let { data } = $props();
 
     // rune state: which view is active
     let view = $state<'sheet' | 'spells' | 'learnable'>('sheet');
 </script>
 
-<header>
-    <h1>{data.character.name}</h1>
-
-    <!--
-    TODO: character info (height, classes, level, maxHP, ...)
-    -->
-
-    <h3>Características</h3>
-
-    <div class="characteristics-section">
-        {#each data.characteristicSection as ch}
-        <section class="characteristic">
-            <h4 class="characteristic-name">{ch.name}</h4>
-            <p><span class="characteristic-value">{ch.value}</span> <span class="characteristic-modifier">{modStr(abilityModifier(ch.value))}</span></p>
-            <ul class="characteristic-skills">
-                {#each ch.skills as sk}
-                <li class:proficient={sk.competence > 0} class:expertise={sk.competence > 1}>{sk.name}</li>
-                {/each}
-            </ul>
-        </section>
-        {/each}
-    </div>
-
-    <h3>Rasgos</h3>
-
-    <div class="features-section">
-        {#each data.featureInformation as fi}
-        <section class="feature">
-            <h4 class="feature-name">{fi.featName}</h4>
-            <p>{fi.featDescription}</p>
-            <!--
-            <p><span class="characteristic-value">{ch.value}</span> <span class="characteristic-modifier">{modStr(abilityModifier(ch.value))}</span></p>
-            <ul class="characteristic-skills">
-                {#each ch.skills as sk}
-                <li class:proficient={sk.competence > 0} class:expertise={sk.competence > 1}>{sk.name}</li>
-                {/each}
-            </ul>
-            -->
-        </section>
-        {/each}
-    </div>
-
-    <nav>
-        <button onclick={() => (view = 'sheet')}>Sheet</button>
-        <button onclick={() => (view = 'spells')}>My spells</button>
-        <button onclick={() => (view = 'learnable')}>Learnable</button>
-        <button onclick={() => window.print()}>Print</button>
-    </nav>
-</header>
+<div class="header">
+    <div class="title">{data.character.name}</div>
+</div>
 
 <!--
+TODO: character info (height, classes, level, maxHP, ...)
+-->
 
+<CharacteristicTable fullCharacteristic={data.characteristicSection}/>
+
+{#if data.characterFeatures}<div class="character-features">
+    <div class="section-title">Rasgos</div>
+    <div class="feature-list">
+    {#each data.characterFeatures as cF}<Feature featureInfo={cF} list={true}/>{/each}
+    </div>
+</div>{/if}
+
+{#if data.characterSpellSlots}
+    <SpellSlotTable levelSpellSlots={data.characterSpellSlots} title="Espacios de conjuro"/>
+{/if}
+
+{#if data.characterSpells}<div class="character-spells">
+  <div class="section-title">Conjuros preparados</div>
+  {#each data.characterSpells as spellLevel}
+    <SpellList {spellLevel}/>
+  {/each}
+</div>{/if}
+
+<!--
+<nav>
+    <button onclick={() => (view = 'sheet')}>Sheet</button>
+    <button onclick={() => (view = 'spells')}>My spells</button>
+    <button onclick={() => (view = 'learnable')}>Learnable</button>
+    <button onclick={() => window.print()}>Print</button>
+</nav>
 
 {#if view === 'sheet'}
     -- stats, class levels, abilities... -- (This used to be a comment, you know.)
